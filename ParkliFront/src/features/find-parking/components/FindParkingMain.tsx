@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Button from "../../../components/primitives/Button";
 import VerticalCardList from "../../../components/primitives/ScrollableList";
-import  { DrivewayCard } from "./DrivewayCard";
+import { DrivewayCard } from "./DrivewayCard";
 import { CiLocationOn } from "react-icons/ci";
 import { GoFilter } from "react-icons/go";
 import { FilteringNAV } from "./FilteringNAV";
@@ -10,6 +10,7 @@ import { LuLayoutGrid, LuList } from "react-icons/lu";
 import { fetchCubsHomeGames, type CubsHomeGame } from "../../../lib/utils/cubsSchedual";
 import { useGetAllDriveways } from "../hooks/useFindParking";
 import { DrivewayMap } from "./DrivewayMap";
+import { DrivewayFiltersPopover, type DrivewayFilters } from "./DrivewayFiltersPopover";
 
 
 export function FindParkingMain() {
@@ -20,6 +21,14 @@ export function FindParkingMain() {
     const [selectedGameDate, setSelectedGameDate] = useState<string | null>(null);
     const [games, setGames] = useState<CubsHomeGame[]>([]);
     const [isLoadingGames, setIsLoadingGames] = useState(true);
+    const [filters, setFilters] = useState<DrivewayFilters>({ minPrice: null, maxPrice: null, maxWalk: null });
+    const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
+
+    const filteredDriveways = driveways.filter((driveway) =>
+        (filters.minPrice === null || driveway.price >= filters.minPrice) &&
+        (filters.maxPrice === null || driveway.price <= filters.maxPrice) &&
+        (filters.maxWalk === null || driveway.walk <= filters.maxWalk)
+    );
 
     useEffect(() => {
         let active = true;
@@ -34,7 +43,7 @@ export function FindParkingMain() {
         return () => { active = false; };
     }, []);
 
-    const drivewayCards = driveways.map((driveway) => (
+    const drivewayCards = filteredDriveways.map((driveway) => (
         <DrivewayCard
             key={driveway._id}
             drivewayId={driveway._id}
@@ -70,16 +79,47 @@ export function FindParkingMain() {
         <p className="text-text-muted text-sm">Park in a neighbor's driveway. Walk to Wrigley. Enjoy the game.</p>
         <FilteringNAV selectedGameDate={selectedGameDate} onSelectGameDate={setSelectedGameDate} games={games} isLoading={isLoadingGames}/>
         <div className="flex gap-2">
-            <Button title="Filters" className="bg-surface-subtle text-brand-300 text-sm border-1 border-border-subtle hover:bg-brand-50">
-                <span className="inline-flex items-center gap-2">
-                    <GoFilter aria-hidden="true" />
-                    Filters
-                </span>
+            <div className="relative inline-flex">
+                <Button
+                    type="button"
+                    title="Filters"
+                    aria-expanded={isFiltersModalOpen}
+                    aria-controls="driveway-filters"
+                    onClick={() => setIsFiltersModalOpen((open) => !open)}
+                    className="bg-surface-subtle text-brand-300 text-sm border-1 border-border-subtle hover:bg-brand-50"
+                >
+                    <span className="inline-flex items-center gap-2">
+                        <GoFilter aria-hidden="true" />
+                        Filters
+                    </span>
+                </Button>
+                <DrivewayFiltersPopover
+                    open={isFiltersModalOpen}
+                    filters={filters}
+                    onApply={setFilters}
+                    onClose={() => setIsFiltersModalOpen(false)}
+                />
+            </div>
+            <Button
+                type="button"
+                aria-pressed={filters.minPrice === null && filters.maxPrice === 30}
+                onClick={() => setFilters((current) => ({
+                    ...current,
+                    minPrice: null,
+                    maxPrice: current.minPrice === null && current.maxPrice === 30 ? null : 30,
+                }))}
+                className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50 aria-pressed:bg-brand-50"
+            >
+                Under 30$
             </Button>
-            <Button children="Under 30$" className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50"/>
-            <Button children="5 min walk" className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50"/>
-            <Button children="Instant booking" className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50"/>
-            <Button children="SUV friendly" className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50"/>
+            <Button
+                type="button"
+                aria-pressed={filters.maxWalk === 5}
+                onClick={() => setFilters((current) => ({ ...current, maxWalk: current.maxWalk === 5 ? null : 5 }))}
+                className="bg-surface-subtle text-brand-300 border-1 text-sm border-border-subtle hover:bg-brand-50 aria-pressed:bg-brand-50"
+            >
+                5 min walk
+            </Button>
         </div>
         </div>
 
@@ -91,7 +131,7 @@ export function FindParkingMain() {
         <div className="w-full px-4 pb-8 sm:px-6 lg:w-1/2 lg:pl-8 lg:pr-6">
             <div className="mb-3 flex w-full flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-text-muted">
-                    {driveways.length} {driveways.length === 1 ? "spot" : "spots"}
+                    {filteredDriveways.length} {filteredDriveways.length === 1 ? "spot" : "spots"}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                     <label className="flex items-center gap-2 text-sm text-text-muted">
@@ -130,10 +170,12 @@ export function FindParkingMain() {
                 spacing={viewMode === "grid" ? "space-y-0" : "space-y-4"}
                 className={viewMode === "grid" ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2" : ""}
             >
-                {drivewayCards}
+                {drivewayCards.length > 0 ? drivewayCards : (
+                    <p className="py-8 text-center text-sm text-text-muted">No spots match these filters.</p>
+                )}
             </VerticalCardList>
         </div>
-        <DrivewayMap driveways={driveways} onSelectDriveway={setOpenDrivewayId} className="h-96 w-full lg:h-auto lg:min-h-[640px] lg:flex-1" />
+        <DrivewayMap driveways={filteredDriveways} onSelectDriveway={setOpenDrivewayId} className="h-96 w-full lg:h-auto lg:min-h-[640px] lg:flex-1" />
         </div>
         </div>
     )
