@@ -12,6 +12,7 @@ import { useGetAllDriveways } from "../hooks/useFindParking";
 import { DrivewayMap } from "./DrivewayMap";
 import { DrivewayFiltersPopover, type DrivewayFilters } from "./DrivewayFiltersPopover";
 
+type DrivewaySortOrder = "recommended" | "price-low" | "price-high";
 
 export function FindParkingMain() {
 
@@ -23,12 +24,18 @@ export function FindParkingMain() {
     const [isLoadingGames, setIsLoadingGames] = useState(true);
     const [filters, setFilters] = useState<DrivewayFilters>({ minPrice: null, maxPrice: null, maxWalk: null });
     const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
+    const [sortOrder, setSortOrder] = useState<DrivewaySortOrder>("recommended");
 
     const filteredDriveways = driveways.filter((driveway) =>
         (filters.minPrice === null || driveway.price >= filters.minPrice) &&
         (filters.maxPrice === null || driveway.price <= filters.maxPrice) &&
         (filters.maxWalk === null || driveway.walk <= filters.maxWalk)
     );
+    const sortedDriveways = [...filteredDriveways].sort((first, second) => {
+        if (sortOrder === "price-low") return first.price - second.price;
+        if (sortOrder === "price-high") return second.price - first.price;
+        return 0;
+    });
 
     useEffect(() => {
         let active = true;
@@ -43,7 +50,7 @@ export function FindParkingMain() {
         return () => { active = false; };
     }, []);
 
-    const drivewayCards = filteredDriveways.map((driveway) => (
+    const drivewayCards = sortedDriveways.map((driveway) => (
         <DrivewayCard
             key={driveway._id}
             drivewayId={driveway._id}
@@ -136,7 +143,16 @@ export function FindParkingMain() {
                 <div className="flex flex-wrap items-center gap-2">
                     <label className="flex items-center gap-2 text-sm text-text-muted">
                         <span>Sort:</span>
-                        <select defaultValue="recommended" className="rounded border border-border-subtle bg-surface-base px-2 py-1 text-text-main">
+                        <select
+                            value={sortOrder}
+                            onChange={(event) => {
+                                const value = event.currentTarget.value;
+                                if (value === "recommended" || value === "price-low" || value === "price-high") {
+                                    setSortOrder(value);
+                                }
+                            }}
+                            className="rounded border border-border-subtle bg-surface-base px-2 py-1 text-text-main"
+                        >
                             <option value="recommended">Recommended</option>
                             <option value="price-low">Price: low to high</option>
                             <option value="price-high">Price: high to low</option>
