@@ -5,7 +5,7 @@ import { Modal } from "../../../components/primitives/Modal";
 import { FaStar } from "react-icons/fa";
 import Button from "../../../components/primitives/Button";
 import { CiCalendar } from "react-icons/ci";
-import { IoArrowForward, IoInformationCircleOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
+import { IoArrowForward, IoChevronBack, IoChevronForward, IoInformationCircleOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { Select } from "../../../components/primitives/Select";
 import { useNavigate } from "react-router";
 
@@ -65,8 +65,10 @@ interface DrivewayCardProps {
 export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], drivewayName, drivewayAddress, walkMin, price, stadium,rules, postedAt, view = "list", games = [], selectedGameDate, isModalOpen, onOpenModal, onCloseModal }: DrivewayCardProps) {
     const [modalTab, setModalTab] = useState<"details" | "games">("details");
     const [selectedMonth, setSelectedMonth] = useState("");
+    const [expandedImageIndex, setExpandedImageIndex] = useState<number | null>(null);
     const cancellationTooltipId = useId();
     const navigate = useNavigate();
+    const galleryImages = drivewayImages.length > 0 ? drivewayImages : [drivewayImage];
  
     const selectedGame = selectedGameDate === null
         ? undefined
@@ -131,8 +133,16 @@ export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], d
             {modalTab === "details" && (
                 <>
             <div className="grid grid-cols-2 gap-2">
-                {(drivewayImages.length > 0 ? drivewayImages : [drivewayImage]).map((src) => (
-                    <img key={src} src={src} alt={drivewayName} className="h-32 w-full rounded-lg object-cover" />
+                {galleryImages.map((src, index) => (
+                    <button
+                        key={`${src}-${index}`}
+                        type="button"
+                        aria-label={`Expand image ${index + 1} of ${drivewayName}`}
+                        onClick={() => setExpandedImageIndex(index)}
+                        className="cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        <img src={src} alt={drivewayName} className="h-32 w-full rounded-lg object-cover" />
+                    </button>
                 ))}
             </div>
 
@@ -241,6 +251,41 @@ export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], d
             </div>
             )}
             
+        </Modal>
+        <Modal
+            open={expandedImageIndex !== null}
+            onClose={() => setExpandedImageIndex(null)}
+            className="max-w-5xl"
+        >
+            {expandedImageIndex !== null && (
+                <div className="flex items-center justify-center gap-3">
+                    {galleryImages.length > 1 && (
+                        <button
+                            type="button"
+                            aria-label="Previous image"
+                            onClick={() => setExpandedImageIndex((expandedImageIndex - 1 + galleryImages.length) % galleryImages.length)}
+                            className="shrink-0 rounded-full p-2 text-2xl text-text-main hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            <IoChevronBack aria-hidden="true" />
+                        </button>
+                    )}
+                    <img
+                        src={galleryImages[expandedImageIndex]}
+                        alt={drivewayName}
+                        className="max-h-[70vh] min-w-0 flex-1 rounded-lg object-contain"
+                    />
+                    {galleryImages.length > 1 && (
+                        <button
+                            type="button"
+                            aria-label="Next image"
+                            onClick={() => setExpandedImageIndex((expandedImageIndex + 1) % galleryImages.length)}
+                            className="shrink-0 rounded-full p-2 text-2xl text-text-main hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            <IoChevronForward aria-hidden="true" />
+                        </button>
+                    )}
+                </div>
+            )}
         </Modal>
         </>
     )
