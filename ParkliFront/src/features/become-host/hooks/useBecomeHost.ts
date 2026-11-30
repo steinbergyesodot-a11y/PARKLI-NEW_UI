@@ -121,6 +121,7 @@ export function useBecomeHost() {
           data.append("walk", formData.walk);
           data.append("price", formData.price);
           data.append("description", formData.description);
+          data.append("largestFittingVehicle", formData.largestFittingVehicle);
           // Backend expects rules as the note texts; formData.rules holds selected note ids
           const ruleTexts = formData.rules.map(
             (id) =>

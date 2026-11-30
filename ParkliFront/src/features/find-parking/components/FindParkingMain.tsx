@@ -4,7 +4,7 @@ import VerticalCardList from "../../../components/primitives/ScrollableList";
 import { DrivewayCard } from "./DrivewayCard";
 import { CiLocationOn } from "react-icons/ci";
 import { GoFilter } from "react-icons/go";
-import { FilteringNAV } from "./FilteringNAV";
+import { FilteringNAV, type VehicleFilter } from "./FilteringNAV";
 import { CardHeader } from "../../../components/primitives/Card";
 import { LuLayoutGrid, LuList } from "react-icons/lu";
 import { fetchCubsHomeGames, type CubsHomeGame } from "../../../lib/utils/cubsSchedual";
@@ -14,6 +14,23 @@ import { DrivewayFiltersPopover, type DrivewayFilters } from "./DrivewayFiltersP
 
 type DrivewaySortOrder = "recommended" | "price-low" | "price-high";
 
+const VEHICLE_CAPACITY_ORDER = [
+    "Compact / sedan",
+    "Mid-size SUV",
+    "Full-size SUV",
+    "Pickup truck / large van",
+] as const;
+
+function canFitSelectedVehicle(
+    drivewayCapacity: (typeof VEHICLE_CAPACITY_ORDER)[number] | "" | undefined,
+    selectedVehicle: VehicleFilter
+) {
+    if (selectedVehicle === "Any vehicle") return true;
+    if (!drivewayCapacity) return false;
+
+    return VEHICLE_CAPACITY_ORDER.indexOf(drivewayCapacity) >= VEHICLE_CAPACITY_ORDER.indexOf(selectedVehicle);
+}
+
 export function FindParkingMain() {
 
     const {driveways} = useGetAllDriveways();
@@ -21,6 +38,7 @@ export function FindParkingMain() {
     const [openDrivewayId, setOpenDrivewayId] = useState<string | null>(null);
     const [selectedGameDate, setSelectedGameDate] = useState<string | null>(null);
     const [games, setGames] = useState<CubsHomeGame[]>([]);
+    const [selectedVehicle, setSelectedVehicle] = useState<VehicleFilter>("Any vehicle");
     const [isLoadingGames, setIsLoadingGames] = useState(true);
     const [filters, setFilters] = useState<DrivewayFilters>({ minPrice: null, maxPrice: null, maxWalk: null });
     const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
@@ -29,7 +47,8 @@ export function FindParkingMain() {
     const filteredDriveways = driveways.filter((driveway) =>
         (filters.minPrice === null || driveway.price >= filters.minPrice) &&
         (filters.maxPrice === null || driveway.price <= filters.maxPrice) &&
-        (filters.maxWalk === null || driveway.walk <= filters.maxWalk)
+        (filters.maxWalk === null || driveway.walk <= filters.maxWalk) &&
+        canFitSelectedVehicle(driveway.largestFittingVehicle, selectedVehicle)
     );
     const sortedDriveways = [...filteredDriveways].sort((first, second) => {
         if (sortOrder === "price-low") return first.price - second.price;
@@ -64,6 +83,7 @@ export function FindParkingMain() {
             drivewayAddress={driveway.address}
             walkMin={driveway.walk}
             price={driveway.price}
+            largestFittingVehicle={driveway.largestFittingVehicle}
             view={viewMode}
             games={driveway.games}
             selectedGameDate={selectedGameDate}
@@ -84,7 +104,14 @@ export function FindParkingMain() {
         </div>
         <p className="text-3xl font-semibold">Game day starts with a good spot.</p>
         <p className="text-text-muted text-sm">Park in a neighbor's driveway. Walk to Wrigley. Enjoy the game.</p>
-        <FilteringNAV selectedGameDate={selectedGameDate} onSelectGameDate={setSelectedGameDate} games={games} isLoading={isLoadingGames}/>
+        <FilteringNAV
+            selectedGameDate={selectedGameDate}
+            onSelectGameDate={setSelectedGameDate}
+            games={games}
+            isLoading={isLoadingGames}
+            selectedVehicle={selectedVehicle}
+            onSelectVehicle={setSelectedVehicle}
+        />
         <div className="flex gap-2">
             <div className="relative inline-flex">
                 <Button
