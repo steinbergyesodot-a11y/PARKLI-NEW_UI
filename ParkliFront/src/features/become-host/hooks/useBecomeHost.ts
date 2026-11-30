@@ -31,7 +31,7 @@ export function useBecomeHost() {
     const { user, isAuthenticated } = useAuth();
     const { showToast } = useToast();
     const { isLoading: isSubmitting, showLoading, hideLoading } = useLoading();
-    const [step, setStep] = useState<1 | 2 | 3 | 4 |5>(1);
+    const [step, setStep] = useState<0 |1 | 2 | 3 | 4 |5>(0);
     const [formData, setFormData] = useState<drivewayFormData>({
         ownerId: "",
         fullAddress: "",

@@ -1,5 +1,6 @@
 import { useBecomeHost } from "../hooks/useBecomeHost";
 import { ProgressTracker } from "./progressTracker";
+import { Step0 } from "./step0";
 import { Step1 } from "./step1";
 import { Step2 } from "./step2";
 import { Step3 } from "./step3";
@@ -11,6 +12,10 @@ function BecomeHostMain(){
     const { step, setStep, formData, handleChange, handleAddressInput, handleAddressSelect, createDriveway, isSubmitting } = useBecomeHost();
     return (
         <div>
+            {step === 0 && (
+              <Step0 onContinue={() => setStep(1)} />
+            )}
+
             {step === 1 && (
                 <Step1
                     formData={formData}
