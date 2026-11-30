@@ -8,7 +8,7 @@ import { PARKLI_DRIVEWAY_NOTE_OPTIONS } from "../utils/notes";
 import { saveNewDriveway } from "../utils/newDrivewayStorage";
 import type { ParsedAddress } from "../utils/mapboxAddress";
 
-type LargestFittingVihecle = "Compact/sedan" | "Mid-size SUV" | "Full-size SUV" | "Pickup truck/large van";
+type LargestFittingVehicle = "Compact / sedan" | "Mid-size SUV" | "Full-size SUV" | "Pickup truck / large van" | "";
 export interface drivewayFormData {
   ownerId: string;
   fullAddress: string;
@@ -24,7 +24,7 @@ export interface drivewayFormData {
   price: string;
   images: File[];
   rules: string[];
-  largestFittingVihecle: LargestFittingVihecle;
+  largestFittingVehicle: LargestFittingVehicle;
   description: string;
 }
 
@@ -46,7 +46,7 @@ export function useBecomeHost() {
         name: "",
         walk: "",
         price: "",
-        largestFittingVihecle: "Compact/sedan",
+        largestFittingVehicle: "",
         images: [],
         rules: [],
         description: "",
@@ -81,6 +81,7 @@ export function useBecomeHost() {
       };
 
       async function createDriveway(){
+        console.log(formData)
         if (isSubmitting) return;
         if (
           !formData.name.trim() ||

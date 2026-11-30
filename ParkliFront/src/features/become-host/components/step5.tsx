@@ -63,6 +63,11 @@ export function Step5({ formData, onEdit, onBack, onSubmit, isSubmitting = false
             value: formData.price ? `$${formData.price}` : "—",
             editStep: 2,
         },
+        {
+            label: "Largest vehicle",
+            value: formData.largestFittingVehicle || "—",
+            editStep: 3,
+        },
         { label: "Notes", value: noteLabels || "None selected", editStep: 3 },
         {
             label: "Photos",

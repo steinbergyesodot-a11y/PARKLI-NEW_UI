@@ -9,13 +9,7 @@ export interface NoteOption {
 
 export const PARKLI_DRIVEWAY_NOTE_OPTIONS: NoteOption[] = [
   // --- VEHICLE SIZE & CLEARANCE ---
-  {
-    id: "size-standard-only",
-    category: "vehicle_size",
-    label: "Standard/Compact Cars Only",
-    type: "toggle",
-    defaultNoteText: "Suitable for compact cars, sedans, and small crossover SUVs only. Oversized trucks or 3-row SUVs will overhang the sidewalk."
-  },
+
   {
     id: "size-low-clearance",
     category: "vehicle_size",
@@ -23,13 +17,6 @@ export const PARKLI_DRIVEWAY_NOTE_OPTIONS: NoteOption[] = [
     type: "toggle",
     defaultNoteText: "Low-hanging tree branches/carport overhead. Vehicles over 6.5 ft tall (roof racks, large vans) should not book this spot."
   },
-  // {
-  //   id: "size-steep-driveway",
-  //   category: "vehicle_size",
-  //   label: "Steep Driveway Angle",
-  //   type: "toggle",
-  //   defaultNoteText: "The driveway entrance has a steep incline. Sports cars with low ground clearance should enter at an angle to avoid scraping."
-  // },
 
   // --- ACCESS & ENTRY ---
   {
@@ -38,14 +25,6 @@ export const PARKLI_DRIVEWAY_NOTE_OPTIONS: NoteOption[] = [
     label: "Easy Open Entry (No Gate)",
     type: "toggle",
     defaultNoteText: "Open driveway access directly from the main road. No gate code or check-in required—just pull right into the designated spot."
-  },
-  {
-    id: "access-gate-code",
-    category: "access_entry",
-    label: "Gated Access (Code Provided)",
-    type: "custom_prompt",
-    defaultNoteText: "Security gate access required. Use the keypad code provided in your booking confirmation upon arrival.",
-    promptPlaceholder: "e.g., Keypad code is #4821. Gate opens inward automatically."
   },
   {
     id: "access-narrow-alley",
