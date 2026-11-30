@@ -23,13 +23,13 @@ export const PARKLI_DRIVEWAY_NOTE_OPTIONS: NoteOption[] = [
     type: "toggle",
     defaultNoteText: "Low-hanging tree branches/carport overhead. Vehicles over 6.5 ft tall (roof racks, large vans) should not book this spot."
   },
-  {
-    id: "size-steep-driveway",
-    category: "vehicle_size",
-    label: "Steep Driveway Angle",
-    type: "toggle",
-    defaultNoteText: "The driveway entrance has a steep incline. Sports cars with low ground clearance should enter at an angle to avoid scraping."
-  },
+  // {
+  //   id: "size-steep-driveway",
+  //   category: "vehicle_size",
+  //   label: "Steep Driveway Angle",
+  //   type: "toggle",
+  //   defaultNoteText: "The driveway entrance has a steep incline. Sports cars with low ground clearance should enter at an angle to avoid scraping."
+  // },
 
   // --- ACCESS & ENTRY ---
   {

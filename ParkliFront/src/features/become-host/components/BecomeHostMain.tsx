@@ -1,5 +1,4 @@
 import { useBecomeHost } from "../hooks/useBecomeHost";
-import { ProgressTracker } from "./progressTracker";
 import { Step0 } from "./step0";
 import { Step1 } from "./step1";
 import { Step2 } from "./step2";
