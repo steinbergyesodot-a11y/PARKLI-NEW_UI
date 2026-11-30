@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IoArrowBack, IoArrowForward, IoChevronDown } from "react-icons/io5";
+import { FaCarSide, FaTruckPickup, FaVanShuttle } from "react-icons/fa6";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../../../components/primitives/Card";
 import Button from "../../../components/primitives/Button";
 import { cn } from "../../../lib/utils";
@@ -13,6 +14,33 @@ const CATEGORIES: { key: NoteOption["category"]; title: string }[] = [
     { key: "parking_rules", title: "Parking rules" },
     { key: "event_logistics", title: "Event & stadium logistics" },
     { key: "amenities", title: "Amenities & extras" },
+];
+
+const VEHICLE_OPTIONS = [
+    {
+        value: "Compact / sedan",
+        label: "Compact / sedan",
+        examples: "Toyota Corolla · Honda Civic · Hyundai Elantra",
+        Icon: FaCarSide,
+    },
+    {
+        value: "Mid-size SUV",
+        label: "Mid-size SUV",
+        examples: "Toyota RAV4 · Honda CR-V · Ford Escape",
+        Icon: FaCarSide,
+    },
+    {
+        value: "Full-size SUV",
+        label: "Full-size SUV",
+        examples: "Chevrolet Tahoe · Ford Expedition · GMC Yukon",
+        Icon: FaVanShuttle,
+    },
+    {
+        value: "Pickup truck / large van",
+        label: "Pickup truck / large van",
+        examples: "Ford F-150 · Chevrolet Silverado · Ram 1500",
+        Icon: FaTruckPickup,
+    },
 ];
 
 interface Step3Props {
@@ -46,12 +74,44 @@ export function Step3({ formData, onChange, onBack, onContinue }: Step3Props) {
                     <CardTitle className="text-3xl font-semibold">
                         What should guests know?
                     </CardTitle>
-                    <p className="mt-2 text-text-muted">
-                        Pick everything that applies to your driveway.
+                    <p className="text-sm leading-6 text-text-muted">
+                        Set your driveway&rsquo;s vehicle capacity and add helpful details for guests.
                     </p>
                 </CardHeader>
 
                 <CardContent className="flex flex-col gap-4">
+                    <fieldset className="flex flex-col gap-3">
+                        <legend className="text-lg font-semibold text-text-main">
+                            What&rsquo;s the largest vehicle your driveway can fit?
+                        </legend>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {VEHICLE_OPTIONS.map(({ value, label, examples, Icon }) => (
+                                <label key={value} className="block cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="largest-vehicle"
+                                        value={value}
+                                        checked={formData.largestFittingVehicle === value}
+                                        onChange={() => onChange("largestFittingVehicle", value)}
+                                        className="peer sr-only"
+                                    />
+                                    <span className="flex h-full min-h-44 flex-col items-center justify-center gap-3 rounded-xl border border-border-subtle bg-surface-base p-4 text-center transition-colors hover:border-primary peer-checked:border-primary peer-checked:bg-primary/5 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                                        <Icon aria-hidden="true" className="text-3xl text-primary" />
+                                        <span className="font-semibold text-text-main">{label}</span>
+                                        <span className="text-xs leading-relaxed text-text-muted">
+                                            {examples}
+                                        </span>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                    {!formData.largestFittingVehicle && (
+                        <p className="text-sm text-text-muted" role="status">
+                            Select the largest vehicle that fits to continue.
+                        </p>
+                    )}
+
                     {CATEGORIES.map(({ key, title }) => {
                         const options = PARKLI_DRIVEWAY_NOTE_OPTIONS.filter(
                             (option) => option.category === key
@@ -126,7 +186,11 @@ export function Step3({ formData, onChange, onBack, onContinue }: Step3Props) {
                         <IoArrowBack aria-hidden="true" />
                         Back
                     </Button>
-                    <Button onClick={onContinue} className="flex items-center gap-2">
+                    <Button
+                        onClick={onContinue}
+                        disabled={!formData.largestFittingVehicle}
+                        className="flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
                         Continue
                         <IoArrowForward aria-hidden="true" />
                     </Button>

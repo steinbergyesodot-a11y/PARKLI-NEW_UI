@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { findParkingService } from "../services/findParking";
-import type { IGame } from "../components/DrivewayCard";
+import type { IGame, LargestFittingVehicle } from "../components/DrivewayCard";
 
 
 export interface Driveway {
@@ -12,6 +12,7 @@ export interface Driveway {
   stadium: string;
   games : IGame[]
   price: number;
+  largestFittingVehicle?: LargestFittingVehicle;
   images: string[];
   rules: string[];
   PostedAt: string;

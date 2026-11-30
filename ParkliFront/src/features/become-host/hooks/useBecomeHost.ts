@@ -8,7 +8,7 @@ import { PARKLI_DRIVEWAY_NOTE_OPTIONS } from "../utils/notes";
 import { saveNewDriveway } from "../utils/newDrivewayStorage";
 import type { ParsedAddress } from "../utils/mapboxAddress";
 
-
+type LargestFittingVehicle = "Compact / sedan" | "Mid-size SUV" | "Full-size SUV" | "Pickup truck / large van" | "";
 export interface drivewayFormData {
   ownerId: string;
   fullAddress: string;
@@ -24,6 +24,7 @@ export interface drivewayFormData {
   price: string;
   images: File[];
   rules: string[];
+  largestFittingVehicle: LargestFittingVehicle;
   description: string;
 }
 
@@ -31,7 +32,7 @@ export function useBecomeHost() {
     const { user, isAuthenticated } = useAuth();
     const { showToast } = useToast();
     const { isLoading: isSubmitting, showLoading, hideLoading } = useLoading();
-    const [step, setStep] = useState<1 | 2 | 3 | 4 |5>(1);
+    const [step, setStep] = useState<0 |1 | 2 | 3 | 4 |5>(0);
     const [formData, setFormData] = useState<drivewayFormData>({
         ownerId: "",
         fullAddress: "",
@@ -45,6 +46,7 @@ export function useBecomeHost() {
         name: "",
         walk: "",
         price: "",
+        largestFittingVehicle: "",
         images: [],
         rules: [],
         description: "",
@@ -79,6 +81,7 @@ export function useBecomeHost() {
       };
 
       async function createDriveway(){
+        console.log(formData)
         if (isSubmitting) return;
         if (
           !formData.name.trim() ||
@@ -118,6 +121,7 @@ export function useBecomeHost() {
           data.append("walk", formData.walk);
           data.append("price", formData.price);
           data.append("description", formData.description);
+          data.append("largestFittingVehicle", formData.largestFittingVehicle);
           // Backend expects rules as the note texts; formData.rules holds selected note ids
           const ruleTexts = formData.rules.map(
             (id) =>

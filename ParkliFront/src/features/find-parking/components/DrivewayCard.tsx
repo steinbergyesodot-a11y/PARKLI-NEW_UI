@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { FaPersonWalking } from "react-icons/fa6";
+import { FaCarSide, FaPersonWalking, FaTruckPickup, FaVanShuttle } from "react-icons/fa6";
 import { Card, CardDescription, CardHeader, CardTitle } from "../../../components/primitives/Card";
 import { Modal } from "../../../components/primitives/Modal";
 import { FaStar } from "react-icons/fa";
@@ -42,6 +42,22 @@ function formatSelectedGameDate(gameDate: string) {
     });
 }
 
+export type LargestFittingVehicle = "Compact / sedan" | "Mid-size SUV" | "Full-size SUV" | "Pickup truck / large van" | "";
+
+const VEHICLE_ICONS = {
+    "Compact / sedan": FaCarSide,
+    "Mid-size SUV": FaCarSide,
+    "Full-size SUV": FaVanShuttle,
+    "Pickup truck / large van": FaTruckPickup,
+};
+
+const VEHICLE_EXAMPLES: Record<Exclude<LargestFittingVehicle, "">, string> = {
+    "Compact / sedan": "Toyota Corolla · Honda Civic · Hyundai Elantra",
+    "Mid-size SUV": "Toyota RAV4 · Honda CR-V · Ford Escape",
+    "Full-size SUV": "Chevrolet Tahoe · Ford Expedition · GMC Yukon",
+    "Pickup truck / large van": "Ford F-150 · Chevrolet Silverado · Ram 1500",
+};
+
 interface DrivewayCardProps {
     drivewayId: string
     drivewayImage: string
@@ -56,19 +72,21 @@ interface DrivewayCardProps {
     postedAt?: string
     view?: "list" | "grid"
     games: IGame[]
+    largestFittingVehicle?: LargestFittingVehicle
     selectedGameDate: string | null
     isModalOpen: boolean
     onOpenModal: () => void
     onCloseModal: () => void
 }  
 
-export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], drivewayName, drivewayAddress, walkMin, price, stadium,rules, postedAt, view = "list", games = [], selectedGameDate, isModalOpen, onOpenModal, onCloseModal }: DrivewayCardProps) {
+export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], drivewayName, drivewayAddress, walkMin, price, stadium,rules, postedAt, view = "list", games = [], largestFittingVehicle, selectedGameDate, isModalOpen, onOpenModal, onCloseModal }: DrivewayCardProps) {
     const [modalTab, setModalTab] = useState<"details" | "games">("details");
     const [selectedMonth, setSelectedMonth] = useState("");
     const [expandedImageIndex, setExpandedImageIndex] = useState<number | null>(null);
     const cancellationTooltipId = useId();
     const navigate = useNavigate();
     const galleryImages = drivewayImages.length > 0 ? drivewayImages : [drivewayImage];
+    const LargestVehicleIcon = largestFittingVehicle ? VEHICLE_ICONS[largestFittingVehicle] : null;
  
     const selectedGame = selectedGameDate === null
         ? undefined
@@ -150,14 +168,26 @@ export function DrivewayCard({ drivewayId, drivewayImage, drivewayImages = [], d
             <div className="flex flex-col gap-1 text-sm text-text-muted">
                 {stadium && <p>{walkMin} min walk to {stadium}</p>}
                 {postedAt && <p>Posted {new Date(postedAt).toLocaleDateString()}</p>}
+                {largestFittingVehicle && LargestVehicleIcon && (
+                    <p className="flex items-start gap-2">
+                        <LargestVehicleIcon aria-hidden="true" className="shrink-0 text-lg text-primary" />
+                        <span>
+                            <span className="block text-text-main">Largest vehicle that fits: {largestFittingVehicle}</span>
+                            <span className="block text-xs">Examples: {VEHICLE_EXAMPLES[largestFittingVehicle]}</span>
+                        </span>
+                    </p>
+                )}
             </div>
             <Card className="h-auto min-w-0 p-4">
                 <CardHeader className="p-0 pb-2 font-semibold">Notes from owner</CardHeader>
-                <div className="space-y-2">
+                <ul className="divide-y divide-border-subtle">
                     {rules.map((rule, index) => (
-                        <CardDescription key={index} className="whitespace-pre-wrap wrap-anywhere">{rule}</CardDescription>
+                        <li key={index} className="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
+                            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                            <CardDescription className="whitespace-pre-wrap wrap-anywhere text-text-main">{rule}</CardDescription>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </Card>
             <div className="relative flex items-center gap-2 text-sm">
                 <IoShieldCheckmarkOutline aria-hidden="true" className="shrink-0 text-lg text-green-600" />
