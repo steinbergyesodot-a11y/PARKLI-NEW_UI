@@ -34,6 +34,11 @@ export const ROUTE_REGISTRY = {
     component: lazy(() => import('../pages/ProfilePage')),
     title: 'Profile',
   },
+  EDIT_PROFILE: {
+    path: '/profile/edit',
+    component: lazy(() => import('../pages/EditProfilePage')),
+    title: 'Edit profile',
+  },
   FIND_PARKING: {
     path: '/find-parking',
     component: lazy(() => import('../pages/FindParkingPage.tsx')),

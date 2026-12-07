@@ -10,6 +10,9 @@ import type { Booking } from "../types/bookingTypes"
 import { isUpcoming } from "../utils/utils"
 import { findParkingService } from "../../find-parking/services/findParking"
 import type { Driveway } from "../../find-parking/hooks/useFindParking"
+import { useSearchParams } from "react-router"
+import { Link } from "react-router"
+import { ROUTE_REGISTRY } from "../../../routing/registry"
 
 
 type ProfileTab = "upcoming" | "history" | "driveway" | "games" | "ownerBookings"
@@ -35,13 +38,22 @@ const ROLES: { id: PreviewRole; label: string }[] = [
 
 export function ProfileMain() {
     const { user } = useAuth()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const previewRole: PreviewRole = searchParams.get("previewRole") === "owner" ? "owner" : "renter"
     const [bookings, setBookings] = useState<Booking[]>([])
     const [userDriveways,setUserDriveways] = useState<Driveway[]>([])
     const [bookingsLoading, setBookingsLoading] = useState(true)
     const [bookingsError, setBookingsError] = useState<string | null>(null)
-    const [activeTab, setActiveTab] = useState<ProfileTab>("upcoming")
-    const [previewRole, setPreviewRole] = useState<PreviewRole>("renter")
+    const [activeTab, setActiveTab] = useState<ProfileTab>(() => TABS_BY_ROLE[previewRole][0].id)
     const [ownerBookingsPeriod, setOwnerBookingsPeriod] = useState<OwnerBookingsPeriod>("future")
+
+    useEffect(() => {
+        if (TABS_BY_ROLE[previewRole].some(({ id }) => id === activeTab)) return
+
+        setActiveTab(TABS_BY_ROLE[previewRole][0].id)
+        setBookingsLoading(true)
+        setBookingsError(null)
+    }, [previewRole, activeTab])
 
     useEffect(() => {
         if (!user?._id) return
@@ -117,7 +129,9 @@ export function ProfileMain() {
         })
 
     function handleRoleChange(role: PreviewRole) {
-        setPreviewRole(role)
+        const nextSearchParams = new URLSearchParams(searchParams)
+        nextSearchParams.set("previewRole", role)
+        setSearchParams(nextSearchParams)
         setActiveTab(TABS_BY_ROLE[role][0].id)
         setBookingsLoading(true)
         setBookingsError(null)
@@ -144,13 +158,13 @@ export function ProfileMain() {
                     </div>
                 </div>
 
-                <button
-                    type="button"
+                <Link
+                    to={ROUTE_REGISTRY.EDIT_PROFILE.path}
                     className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface-subtle px-4 py-3 text-sm font-medium text-text-main shadow-sm transition hover:bg-gray-100"
                 >
                     <FiEdit2 className="h-4 w-4" />
                     Edit profile info
-                </button>
+                </Link>
 
                 <hr className="my-5 border-border-subtle" />
 
@@ -175,24 +189,28 @@ export function ProfileMain() {
 
                 <hr className="my-5 border-border-subtle" />
 
-                <p className="text-sm text-text-muted">Preview as</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                    {ROLES.map(({ id, label }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => handleRoleChange(id)}
-                            className={clsx(
-                                "rounded-full border px-5 py-3 text-sm transition",
-                                previewRole === id
-                                    ? "border-brand-500 bg-brand-50 font-semibold text-brand-500"
-                                    : "border-border-subtle bg-surface-base text-text-main hover:bg-surface-subtle"
-                            )}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
+                {userDriveways.length > 0 && (
+                    <>
+                        <p className="text-sm text-text-muted">Preview as</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {ROLES.map(({ id, label }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    onClick={() => handleRoleChange(id)}
+                                    className={clsx(
+                                        "rounded-full border px-5 py-3 text-sm transition",
+                                        previewRole === id
+                                            ? "border-brand-500 bg-brand-50 font-semibold text-brand-500"
+                                            : "border-border-subtle bg-surface-base text-text-main hover:bg-surface-subtle"
+                                    )}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
             </aside>
 
             <section className="min-w-0 flex-1">

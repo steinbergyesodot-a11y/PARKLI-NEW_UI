@@ -12,5 +12,12 @@ export const profileApi = {
   blockGame: function (drivewayId: string, gameDate: string) {
     return api.put(`/api/driveways/${drivewayId}/block/${gameDate}`);
   },
+
+  updateProfile: function (
+    userId: string,
+    profile: Partial<{ firstName: string; lastName: string; email: string }>
+  ) {
+    return api.put(`/api/users/${encodeURIComponent(userId)}`, profile);
+  },
    
 };
