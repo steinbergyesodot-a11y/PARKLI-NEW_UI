@@ -189,24 +189,28 @@ export function ProfileMain() {
 
                 <hr className="my-5 border-border-subtle" />
 
-                <p className="text-sm text-text-muted">Preview as</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                    {ROLES.map(({ id, label }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => handleRoleChange(id)}
-                            className={clsx(
-                                "rounded-full border px-5 py-3 text-sm transition",
-                                previewRole === id
-                                    ? "border-brand-500 bg-brand-50 font-semibold text-brand-500"
-                                    : "border-border-subtle bg-surface-base text-text-main hover:bg-surface-subtle"
-                            )}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
+                {userDriveways.length > 0 && (
+                    <>
+                        <p className="text-sm text-text-muted">Preview as</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {ROLES.map(({ id, label }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    onClick={() => handleRoleChange(id)}
+                                    className={clsx(
+                                        "rounded-full border px-5 py-3 text-sm transition",
+                                        previewRole === id
+                                            ? "border-brand-500 bg-brand-50 font-semibold text-brand-500"
+                                            : "border-border-subtle bg-surface-base text-text-main hover:bg-surface-subtle"
+                                    )}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </>
+                )}
             </aside>
 
             <section className="min-w-0 flex-1">
