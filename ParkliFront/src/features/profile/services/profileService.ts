@@ -16,6 +16,14 @@ export class ProfileService {
     const response  = await profileApi.blockGame(drivewayId,gameDate);
     return response.data
   }
+
+  async updateProfile(
+    userId: string,
+    profile: Partial<{ firstName: string; lastName: string; email: string }>
+  ) {
+    const response = await profileApi.updateProfile(userId, profile);
+    return response.data;
+  }
 }
 
 export const profileService = new ProfileService();
