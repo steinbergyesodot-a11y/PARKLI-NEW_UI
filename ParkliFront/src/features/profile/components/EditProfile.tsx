@@ -4,6 +4,7 @@ import { useNavigate } from "react-router"
 import Button from "../../../components/primitives/Button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../../components/primitives/Card"
 import { Input } from "../../../components/primitives/Input"
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator"
 import { Modal } from "../../../components/primitives/Modal"
 import { useAuth } from "../../../context/AuthContext"
 import { useToast } from "../../../context/ToastContext"
@@ -159,7 +160,7 @@ export function EditProfile() {
                             disabled={saving}
                             className="inline-flex items-center justify-center rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600"
                         >
-                            {saving ? "Saving..." : "Save changes"}
+                            {saving ? <LoadingIndicator variant="inline" message="Saving…" /> : "Save changes"}
                         </Button>
                     </div>
                     </form>
@@ -190,7 +191,7 @@ export function EditProfile() {
                         onClick={confirmSave}
                         className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
                     >
-                        {saving ? "Saving..." : "Confirm changes"}
+                        {saving ? <LoadingIndicator variant="inline" message="Saving…" /> : "Confirm changes"}
                     </Button>
                 </div>
             </Modal>

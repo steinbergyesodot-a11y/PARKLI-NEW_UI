@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, type ReactNode }
 import type { AxiosInstance } from 'axios';
 import api from '../lib/axiosClient';
 import { useToast } from './ToastContext';
+import { useFullScreenLoading } from './useFullScreenLoading';
 
 // 1. Define Data Models
 export interface User {
@@ -63,6 +64,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setTokenState] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  useFullScreenLoading(loading);
 
   // The shared client reads the token from localStorage on every request.
   const setToken = (value: string | null): void => {

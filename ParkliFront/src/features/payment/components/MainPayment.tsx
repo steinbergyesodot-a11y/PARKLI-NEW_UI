@@ -4,6 +4,8 @@ import { IoShieldCheckmarkOutline } from "react-icons/io5";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import Button from "../../../components/primitives/Button";
 import { Card, CardDescription, CardHeader } from "../../../components/primitives/Card";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
+import { useFullScreenLoading } from "../../../context/useFullScreenLoading";
 import { useGetDrivewayById } from "../../find-parking/hooks/useFindParking";
 import { usePayment } from "../hooks/usePayment";
 import { StripePaymentForm } from "./StripePaymentForm";
@@ -11,7 +13,8 @@ import { StripePaymentForm } from "./StripePaymentForm";
 export function MainPayment(){
     
     const drivewayId = useParams().drivewayId;
-    const { driveway } = useGetDrivewayById(drivewayId);
+    const { driveway, isLoading: isLoadingDriveway } = useGetDrivewayById(drivewayId);
+    useFullScreenLoading(isLoadingDriveway, "Loading spot details…");
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const gameId = searchParams.get("gameId") ?? "";
@@ -47,7 +50,9 @@ export function MainPayment(){
         </div>
 
         {!driveway ? (
-            <p role="status" className="mt-8 text-sm text-text-muted">Loading spot details...</p>
+            isLoadingDriveway ? null : (
+                <p role="alert" className="mt-8 text-sm text-text-muted">We couldn't load this spot. Please try again.</p>
+            )
         ) : (
         <div className="mt-8 mb-8 grid w-full grid-cols-1 gap-8 lg:grid-cols-3 lg:items-start">
             <section aria-labelledby="spot-heading" className="min-w-0 space-y-6 lg:col-span-2">
@@ -164,8 +169,14 @@ export function MainPayment(){
                                 disabled={!game || gameUnavailable || loading}
                                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {loading ? "Preparing payment..." : `Pay $${driveway.price.toFixed(2)}`}
-                                <FiArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                                {loading ? (
+                                    <LoadingIndicator variant="inline" message="Preparing payment…" />
+                                ) : (
+                                    <>
+                                        {`Pay $${driveway.price.toFixed(2)}`}
+                                        <FiArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                                    </>
+                                )}
                             </Button>
                         )}
                     </div>

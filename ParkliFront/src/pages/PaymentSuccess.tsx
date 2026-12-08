@@ -3,6 +3,7 @@ import { FiCalendar, FiCheckCircle, FiMapPin, FiShield } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useGetDrivewayById } from "../features/find-parking/hooks/useFindParking";
 import { Card } from "../components/primitives/Card";
+import { useFullScreenLoading } from "../context/useFullScreenLoading";
 
 function getCancellationDeadline(dateValue: string, parkingBegins: string): string {
     const date = new Date(dateValue);
@@ -63,7 +64,8 @@ function PaymentSuccess() {
     const gameId = searchParams.get("gameId");
     const paymentStatus = searchParams.get("redirect_status");
     const paymentIntentId = searchParams.get("payment_intent");
-    const { driveway } = useGetDrivewayById(drivewayId);
+    const { driveway, isLoading: isLoadingDriveway } = useGetDrivewayById(drivewayId);
+    useFullScreenLoading(isLoadingDriveway && paymentStatus !== "failed", "Loading your booking details…");
     const game = driveway?.games.find((drivewayGame) => drivewayGame._id === gameId);
 
     if (paymentStatus === "failed") {
@@ -91,9 +93,12 @@ function PaymentSuccess() {
     }
 
     if (!driveway || !game) {
+        if (isLoadingDriveway) return null;
+
         return (
             <main className="mx-auto w-full max-w-2xl px-4 py-12">
-                <p role="status" className="text-text-muted">Loading your booking details...</p>
+                <h1 className="text-2xl font-semibold text-text-main">Booking details unavailable</h1>
+                <p className="mt-3 text-text-muted">We couldn't load the details for this booking. Please refresh the page.</p>
             </main>
         );
     }

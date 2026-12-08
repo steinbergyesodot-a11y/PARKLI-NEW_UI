@@ -41,16 +41,19 @@ async function getDrivewayById(
 
 export function useGetAllDriveways() {
     const [driveways, setDriveways] = useState<Driveway[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        void getAllDriveways(setDriveways);
+        void getAllDriveways(setDriveways).finally(() => setIsLoading(false));
     }, []);
 
-    return { driveways, getAllDriveways: getAllDriveways.bind(null, setDriveways) };
+    return { driveways, isLoading, getAllDriveways: getAllDriveways.bind(null, setDriveways) };
 }
 
 export function useGetDrivewayById(id?: string) {
     const [driveway, setDriveway] = useState<Driveway | null>(null);
+    const [settledId, setSettledId] = useState<string | undefined>(undefined);
+    const isLoading = Boolean(id) && settledId !== id;
 
     useEffect(() => {
         if (!id) return;
@@ -60,6 +63,8 @@ export function useGetDrivewayById(id?: string) {
             if (active) setDriveway(selectedDriveway);
         }, id).catch((error: unknown) => {
             if (active) console.error("Error fetching driveway:", error);
+        }).finally(() => {
+            if (active) setSettledId(id);
         });
 
         return () => {
@@ -67,5 +72,5 @@ export function useGetDrivewayById(id?: string) {
         };
     }, [id]);
 
-    return { driveway, getDrivewayById: getDrivewayById.bind(null, setDriveway) };
+    return { driveway, isLoading, getDrivewayById: getDrivewayById.bind(null, setDriveway) };
 }

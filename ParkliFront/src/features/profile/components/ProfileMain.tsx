@@ -3,6 +3,8 @@ import type { IconType } from "react-icons"
 import { FiCalendar, FiClipboard, FiEdit2, FiMapPin, FiRotateCcw } from "react-icons/fi"
 import clsx from "clsx"
 import { useAuth } from "../../../context/AuthContext"
+import { useFullScreenLoading } from "../../../context/useFullScreenLoading"
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator"
 import { profileService } from "../services/profileService"
 import { BookingCard } from "./BookingCard"
 import { OwnerGamesList } from "./OwnerGamesList"
@@ -42,6 +44,8 @@ export function ProfileMain() {
     const previewRole: PreviewRole = searchParams.get("previewRole") === "owner" ? "owner" : "renter"
     const [bookings, setBookings] = useState<Booking[]>([])
     const [userDriveways,setUserDriveways] = useState<Driveway[]>([])
+    const [drivewaysLoading, setDrivewaysLoading] = useState(Boolean(user?._id))
+    useFullScreenLoading(previewRole === "owner" && drivewaysLoading, "Loading your driveway…")
     const [bookingsLoading, setBookingsLoading] = useState(true)
     const [bookingsError, setBookingsError] = useState<string | null>(null)
     const [activeTab, setActiveTab] = useState<ProfileTab>(() => TABS_BY_ROLE[previewRole][0].id)
@@ -85,7 +89,7 @@ export function ProfileMain() {
         }
     }, [user?._id, previewRole, activeTab])
 
-      useEffect(() => {     // owner, get driveways
+    useEffect(() => {     // owner, get driveways
         if (!user?._id) return
 
         // Ignore responses that arrive after the user changes or the component unmounts
@@ -100,7 +104,7 @@ export function ProfileMain() {
             .catch(() => {
             })
             .finally(() => {
-                // if (!ignore) setBookingsLoading(false)
+                if (!ignore) setDrivewaysLoading(false)
             })
 
         return () => {
@@ -296,7 +300,7 @@ export function ProfileMain() {
                             <p className="text-text-muted">Nothing to show here yet.</p>
                         )
                     ) : bookingsLoading ? (
-                        <p role="status" className="text-text-muted">Loading your bookings...</p>
+                        <LoadingIndicator variant="section" message="Loading your bookings…" />
                     ) : bookingsError ? (
                         <p role="alert" className="text-danger">{bookingsError}</p>
                     ) : visibleBookings.length === 0 ? (

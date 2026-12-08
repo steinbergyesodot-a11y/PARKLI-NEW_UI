@@ -9,6 +9,7 @@ import { CardHeader } from "../../../components/primitives/Card";
 import { LuLayoutGrid, LuList } from "react-icons/lu";
 import { fetchCubsHomeGames, type CubsHomeGame } from "../../../lib/utils/cubsSchedual";
 import { useGetAllDriveways } from "../hooks/useFindParking";
+import { useFullScreenLoading } from "../../../context/useFullScreenLoading";
 import { DrivewayMap } from "./DrivewayMap";
 import { DrivewayFiltersPopover, type DrivewayFilters } from "./DrivewayFiltersPopover";
 
@@ -33,7 +34,8 @@ function canFitSelectedVehicle(
 
 export function FindParkingMain() {
 
-    const {driveways} = useGetAllDriveways();
+    const {driveways, isLoading: isLoadingDriveways} = useGetAllDriveways();
+    useFullScreenLoading(isLoadingDriveways, "Finding parking spots…");
     const [viewMode, setViewMode] = useState<"list" | "grid">("list");
     const [openDrivewayId, setOpenDrivewayId] = useState<string | null>(null);
     const [selectedGameDate, setSelectedGameDate] = useState<string | null>(null);
@@ -62,8 +64,9 @@ export function FindParkingMain() {
         fetchCubsHomeGames({ season: "2027" }).then((homeGames) => {
             if (active) {
                 setGames([...homeGames].sort((first, second) => Date.parse(first.gameDate) - Date.parse(second.gameDate)));
-                setIsLoadingGames(false);
             }
+        }).finally(() => {
+            if (active) setIsLoadingGames(false);
         });
 
         return () => { active = false; };

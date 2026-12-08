@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { FiAlertTriangle, FiClock, FiLoader, FiRefreshCw } from "react-icons/fi";
+import { FiAlertTriangle, FiClock, FiRefreshCw } from "react-icons/fi";
 import api from "../lib/axiosClient";
 import Button from "../components/primitives/Button";
 import { Card } from "../components/primitives/Card";
+import { LoadingIndicator } from "../components/primitives/LoadingIndicator";
 
 type Status = "loading" | "redirecting" | "error";
 
@@ -64,14 +65,15 @@ function OnboardRetryPage() {
                     {isError ? (
                         <span className="text-danger">Link generation failed</span>
                     ) : (
-                        <>
-                            <FiLoader aria-hidden="true" className="size-4 shrink-0 animate-spin text-primary" />
-                            <span>
-                                {status === "redirecting"
+                        <LoadingIndicator
+                            variant="inline"
+                            className="text-primary"
+                            message={
+                                status === "redirecting"
                                     ? "New link ready, taking you to Stripe…"
-                                    : "Generating your new payment setup link…"}
-                            </span>
-                        </>
+                                    : "Generating your new payment setup link…"
+                            }
+                        />
                     )}
                 </div>
 

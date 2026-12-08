@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { FiCheckCircle, FiMapPin, FiCamera, FiClock, FiDollarSign } from "react-icons/fi";
 import { Card } from "../components/primitives/Card";
+import { LoadingIndicator } from "../components/primitives/LoadingIndicator";
 import { WALK_OPTIONS } from "../features/become-host/components/step2";
 import {
     loadNewDriveway,
@@ -18,7 +19,7 @@ function OnboardCompletePage() {
     if (driveway === undefined) {
         return (
             <main className="mx-auto w-full max-w-2xl px-4 py-12">
-                <p role="status" className="text-text-muted">Loading your listing...</p>
+                <LoadingIndicator variant="section" message="Loading your listing…" />
             </main>
         );
     }

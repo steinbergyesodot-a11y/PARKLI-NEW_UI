@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { IoArrowBack, IoArrowForward } from "react-icons/io5";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../../../components/primitives/Card";
 import Button from "../../../components/primitives/Button";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 import { ProgressTracker } from "./progressTracker";
 import { WALK_OPTIONS } from "./step2";
 import { PARKLI_DRIVEWAY_NOTE_OPTIONS } from "../utils/notes";
@@ -138,8 +139,14 @@ export function Step5({ formData, onEdit, onBack, onSubmit, isSubmitting = false
                         disabled={isSubmitting}
                         className="flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {isSubmitting ? "Submitting…" : "Continue to payouts"}
-                        <IoArrowForward aria-hidden="true" />
+                        {isSubmitting ? (
+                            <LoadingIndicator variant="inline" message="Submitting…" />
+                        ) : (
+                            <>
+                                Continue to payouts
+                                <IoArrowForward aria-hidden="true" />
+                            </>
+                        )}
                     </Button>
                 </CardFooter>
             </Card>

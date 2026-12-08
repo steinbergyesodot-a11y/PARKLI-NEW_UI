@@ -4,6 +4,7 @@ import { FiSlash, FiUnlock } from "react-icons/fi"
 import type { IGame } from "../../find-parking/components/DrivewayCard"
 import type { Driveway } from "../../find-parking/hooks/useFindParking"
 import { profileService } from "../services/profileService"
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator"
 
 interface OwnerGamesListProps {
     driveway: Driveway
@@ -91,7 +92,9 @@ export function OwnerGamesList({ driveway, games, price }: OwnerGamesListProps) 
                                     className="flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-base px-4 py-2.5 text-sm font-medium text-text-main shadow-sm transition hover:bg-surface-subtle"
                                 >
                                     {isBlocked ? <FiUnlock className="h-4 w-4" /> : <FiSlash className="h-4 w-4" />}
-                                    {isBlocked ? "Unblock" : "Block"}
+                                    {pendingIds.has(game._id) ? (
+                                        <LoadingIndicator variant="inline" message={isBlocked ? "Unblocking…" : "Blocking…"} />
+                                    ) : isBlocked ? "Unblock" : "Block"}
                                 </button>
                             )}
                         </div>
