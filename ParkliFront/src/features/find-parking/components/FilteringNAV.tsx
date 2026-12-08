@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { CiCalendar, CiLocationOn, CiSearch } from "react-icons/ci";
 import { Card, CardDescription } from "../../../components/primitives/Card";
 import Button from "../../../components/primitives/Button";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 import { IoCarOutline, IoChevronDown } from "react-icons/io5";
 import type { CubsHomeGame } from "../../../lib/utils/cubsSchedual";
 
@@ -68,7 +69,7 @@ export function FilteringNAV({ selectedGameDate, onSelectGameDate, games, isLoad
                 </summary>
                 <div className="absolute left-0 top-full z-20 mt-2 max-h-80 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border-subtle bg-surface-base p-2 shadow-pop" aria-busy={isLoading}>
                     {isLoading ? (
-                        <p role="status" className="p-3 text-sm text-text-muted">Loading games...</p>
+                        <LoadingIndicator variant="inline" message="Loading games…" className="p-3 text-sm text-primary" />
                     ) : games.length === 0 ? (
                         <p role="status" className="p-3 text-sm text-text-muted">No home games available.</p>
                     ) : (

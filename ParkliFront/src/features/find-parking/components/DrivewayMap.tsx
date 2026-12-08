@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Map, { Marker, NavigationControl, Popup, type MapRef } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { WRIGLEY_FIELD_PROXIMITY } from "../../become-host/utils/mapboxAddress";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 import type { Driveway } from "../hooks/useFindParking";
 
 const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN as string | undefined;
@@ -65,7 +66,12 @@ export function DrivewayMap({ driveways, onSelectDriveway, className }: Driveway
     }
 
     return (
-        <div className={className}>
+        <div className={`relative ${className ?? ""}`}>
+            {!isMapLoaded && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface-subtle">
+                    <LoadingIndicator variant="section" message="Loading map…" />
+                </div>
+            )}
             <Map
                 ref={mapRef}
                 mapboxAccessToken={MAPBOX_ACCESS_TOKEN}

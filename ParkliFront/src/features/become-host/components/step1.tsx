@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IoArrowForward } from "react-icons/io5";
 import { SearchBox } from "@mapbox/search-js-react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../../../components/primitives/Card";
 import { Input } from "../../../components/primitives/Input";
 import Button from "../../../components/primitives/Button";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 import { ProgressTracker } from "./progressTracker";
 import type { drivewayFormData } from "../hooks/useBecomeHost";
 import { parseMapboxAddress, WRIGLEY_FIELD_PROXIMITY, type ParsedAddress } from "../utils/mapboxAddress";
@@ -47,9 +48,17 @@ interface Step1Props {
 
 export function Step1({ formData, onChange, onAddressInput, onAddressSelect, onContinue }: Step1Props) {
     const [addressError, setAddressError] = useState<string | null>(null);
+    const [isSearching, setIsSearching] = useState(false);
     const hasSelectedAddress = Boolean(
         formData.address && formData.city && formData.state && formData.zipcode
     );
+
+    // Safety net so the indicator can't get stuck if no suggest event fires (e.g. input too short).
+    useEffect(() => {
+        if (!isSearching) return;
+        const timeout = window.setTimeout(() => setIsSearching(false), 4000);
+        return () => window.clearTimeout(timeout);
+    }, [isSearching]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -93,11 +102,20 @@ export function Step1({ formData, onChange, onAddressInput, onAddressSelect, onC
                                 value={formData.fullAddress}
                                 onChange={(text) => {
                                     setAddressError(null);
+                                    setIsSearching(text.trim().length > 0);
                                     onAddressInput(text);
                                 }}
-                                onClear={() => onAddressInput("")}
-                                onSuggestError={(error) => console.error("Mapbox address suggestions failed:", error)}
+                                onClear={() => {
+                                    setIsSearching(false);
+                                    onAddressInput("");
+                                }}
+                                onSuggest={() => setIsSearching(false)}
+                                onSuggestError={(error) => {
+                                    setIsSearching(false);
+                                    console.error("Mapbox address suggestions failed:", error);
+                                }}
                                 onRetrieve={(res) => {
+                                    setIsSearching(false);
                                     const feature = res.features[0];
                                     if (!feature) return;
                                     setAddressError(null);
@@ -106,6 +124,8 @@ export function Step1({ formData, onChange, onAddressInput, onAddressSelect, onC
                             />
                             {addressError ? (
                                 <p className="text-xs font-medium text-red-600">{addressError}</p>
+                            ) : isSearching ? (
+                                <LoadingIndicator variant="inline" message="Searching addresses…" className="justify-start text-xs text-primary" />
                             ) : (
                                 <p className="text-xs text-text-muted">
                                     Your full address is only shared with a guest after they book.

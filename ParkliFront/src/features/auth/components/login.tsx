@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import Button from "../../../components/primitives/Button";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 import { Card } from "../../../components/primitives/Card";
 import { Input } from "../../../components/primitives/Input";
 import { useLogin } from "../hooks/useLogin";
@@ -48,10 +49,7 @@ export function Login() {
 						disabled={loading}
 					>
 						{loading ? (
-							<span className="flex items-center justify-center gap-2">
-								<span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-								Signing in...
-							</span>
+							<LoadingIndicator variant="inline" message="Signing in…" />
 						) : (
 							"Sign In"
 						)}

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import Button from "../../../components/primitives/Button";
+import { LoadingIndicator } from "../../../components/primitives/LoadingIndicator";
 
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
@@ -21,6 +22,7 @@ function PaymentFormContents({ returnUrl, onPaymentComplete }: PaymentFormConten
     const stripe = useStripe();
     const elements = useElements();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isReady, setIsReady] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -63,7 +65,10 @@ function PaymentFormContents({ returnUrl, onPaymentComplete }: PaymentFormConten
 
     return (
         <form onSubmit={handleSubmit} className="w-full">
-            <PaymentElement />
+            {!isReady && <LoadingIndicator variant="section" message="Loading secure payment form…" />}
+            <div className={isReady ? undefined : "hidden"}>
+                <PaymentElement onReady={() => setIsReady(true)} />
+            </div>
             {errorMessage && (
                 <p role="alert" className="mt-4 text-sm text-red-600">
                     {errorMessage}
@@ -76,10 +81,10 @@ function PaymentFormContents({ returnUrl, onPaymentComplete }: PaymentFormConten
             )}
             <Button
                 type="submit"
-                disabled={!stripe || !elements || isSubmitting}
+                disabled={!stripe || !elements || !isReady || isSubmitting}
                 className="mt-6 min-h-12 w-full font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
-                {isSubmitting ? "Processing payment..." : "Confirm payment"}
+                {isSubmitting ? <LoadingIndicator variant="inline" message="Processing payment…" /> : "Confirm payment"}
             </Button>
         </form>
     );

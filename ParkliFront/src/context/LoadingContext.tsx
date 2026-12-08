@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { LoadingIndicator } from '../components/primitives/LoadingIndicator';
 
 interface LoadingContextType {
   isLoading: boolean;
@@ -25,26 +26,8 @@ export const LoadingProvider: React.FC<{ children: ReactNode }> = ({ children })
       {children}
 
       {isLoading && (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-          className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-6 bg-surface-base"
-        >
-          <img
-            src="/logo.png"
-            alt="Parkli"
-            className="h-56 w-56 max-w-none object-contain animate-logo-pulse"
-          />
-
-          <div className="flex flex-col items-center gap-4">
-            <p className="font-heading text-lg font-semibold text-text-main">{message}</p>
-            <div className="flex items-center gap-2" aria-hidden="true">
-              <span className="size-2.5 rounded-full bg-primary animate-dot-bounce" />
-              <span className="size-2.5 rounded-full bg-primary animate-dot-bounce [animation-delay:150ms]" />
-              <span className="size-2.5 rounded-full bg-primary animate-dot-bounce [animation-delay:300ms]" />
-            </div>
-          </div>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-surface-base">
+          <LoadingIndicator variant="page" message={message} />
         </div>
       )}
     </LoadingContext.Provider>
