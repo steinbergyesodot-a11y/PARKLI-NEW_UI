@@ -34,13 +34,13 @@ export interface IGame {
   blocked: boolean;
 }
 
-function formatSelectedGameDate(gameDate: string) {
-    return new Date(`${gameDate}T00:00:00`).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-    });
-}
+// function formatSelectedGameDate(gameDate: string) {
+//     return new Date(`${gameDate}T00:00:00`).toLocaleDateString("en-US", {
+//         month: "short",
+//         day: "numeric",
+//         year: "numeric",
+//     });
+// }
 
 export type LargestFittingVehicle = "Compact / sedan" | "Mid-size SUV" | "Full-size SUV" | "Pickup truck / large van" | "";
 
