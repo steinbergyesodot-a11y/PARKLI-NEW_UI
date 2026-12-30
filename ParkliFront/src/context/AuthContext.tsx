@@ -145,11 +145,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // Logout Handler
   const logout = async (): Promise<void> => {
-    let serverLogoutFailed = false;
     try {
       await api.post('/api/auth/logout', null, { withCredentials: true });
     } catch (error) {
-      serverLogoutFailed = true;
       console.error('Server logout failed', error);
     } finally {
       setToken(null);
